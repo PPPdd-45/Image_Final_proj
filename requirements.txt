@@ -1,0 +1,13 @@
+# Python 3.10 (tested 3.10.11 on Windows 11 with an NVIDIA RTX 4070 Laptop GPU through DirectML).
+# ONNX Runtime: onnxruntime-directml on Windows (any DX12 GPU); on Linux / macOS use onnxruntime (CPU) or
+# onnxruntime-gpu (CUDA) instead.
+onnxruntime-directml==1.23.0
+mediapipe==0.10.9
+protobuf==3.20.3          # mediapipe 0.10.9 breaks with protobuf >= 4
+opencv-python==4.8.1.78
+numpy==1.26.3
+scipy==1.12.0             # THA4 pose converter
+
+# evaluation/ only
+scikit-learn==1.7.2
+matplotlib==3.6.3

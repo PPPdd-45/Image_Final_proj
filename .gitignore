@@ -1,0 +1,24 @@
+# --- datasets: too large for git and under their own licences; see datasets/README.md ---
+datasets/*/
+
+# --- models: only the chosen model and the MediaPipe landmarker are committed ---
+models/*.onnx
+!models/enet_b0_8_va_mtl.onnx
+
+# --- evaluation caches (re-created by the scripts in evaluation/) ---
+results/**/*.npy
+results/**/*.npz
+results/**/crops/
+results/*.npz
+
+# --- third-party repositories cloned for export_torch_fer.py ---
+third_party/
+
+# --- python / editors ---
+__pycache__/
+*.pyc
+venv/
+.venv/
+.idea/
+.vscode/
+*.csv

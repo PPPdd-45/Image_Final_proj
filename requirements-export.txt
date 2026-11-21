@@ -1,0 +1,8 @@
+# Only for evaluation/export_torch_fer.py (POSTER V2 / DDAMFN++ -> ONNX). Not needed to run the demo.
+# On Windows with Smart App Control enabled, torch's DLLs are blocked: export on another machine or with SAC off.
+--extra-index-url https://download.pytorch.org/whl/cu117
+torch==1.13.1+cu117
+onnx==1.14.1
+timm==0.6.13
+thop
+gdown
