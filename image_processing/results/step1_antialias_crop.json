@@ -1,0 +1,137 @@
+{
+ "eval_reference": {
+  "summary": {
+   "clip_macro_f1": 0.7140624181176635,
+   "clip_accuracy": 0.7259615384615384,
+   "frame_macro_f1": 0.584634901010374,
+   "clip_recall": [
+    0.625,
+    0.96875,
+    0.4375,
+    1.0,
+    0.875,
+    0.71875,
+    0.53125
+   ],
+   "clip_recall_normal_intensity": [
+    0.5,
+    1.0,
+    0.375,
+    1.0,
+    0.875,
+    0.5625,
+    0.4375
+   ],
+   "n_frames": 11586,
+   "n_clips": 208
+  },
+  "reference": null
+ },
+ "live_bilinear vs eval_reference": {
+  "summary": {
+   "clip_macro_f1": 0.7283718014113119,
+   "clip_accuracy": 0.7403846153846154,
+   "frame_macro_f1": 0.5889193767442056,
+   "clip_recall": [
+    0.625,
+    0.96875,
+    0.4375,
+    1.0,
+    0.875,
+    0.78125,
+    0.5625
+   ],
+   "clip_recall_normal_intensity": [
+    0.5,
+    1.0,
+    0.375,
+    1.0,
+    0.875,
+    0.6875,
+    0.4375
+   ],
+   "n_frames": 11586,
+   "n_clips": 208
+  },
+  "reference": "eval_reference",
+  "delta_clip_f1": 0.014309383293648392,
+  "delta_ci95": [
+   0.0,
+   0.031484945280948584
+  ],
+  "delta_frame_f1": 0.004284475733831616
+ },
+ "antialiased vs live_bilinear": {
+  "summary": {
+   "clip_macro_f1": 0.723642661029231,
+   "clip_accuracy": 0.7355769230769231,
+   "frame_macro_f1": 0.5897807115453039,
+   "clip_recall": [
+    0.625,
+    0.96875,
+    0.4375,
+    1.0,
+    0.875,
+    0.78125,
+    0.53125
+   ],
+   "clip_recall_normal_intensity": [
+    0.5,
+    1.0,
+    0.375,
+    1.0,
+    0.875,
+    0.625,
+    0.4375
+   ],
+   "n_frames": 11586,
+   "n_clips": 208
+  },
+  "reference": "live_bilinear",
+  "delta_clip_f1": -0.004729140382080832,
+  "delta_ci95": [
+   -0.01716405966405965,
+   0.012631846890191145
+  ],
+  "delta_frame_f1": 0.0008613348010982902
+ },
+ "antialiased vs eval_reference": {
+  "summary": {
+   "clip_macro_f1": 0.723642661029231,
+   "clip_accuracy": 0.7355769230769231,
+   "frame_macro_f1": 0.5897807115453039,
+   "clip_recall": [
+    0.625,
+    0.96875,
+    0.4375,
+    1.0,
+    0.875,
+    0.78125,
+    0.53125
+   ],
+   "clip_recall_normal_intensity": [
+    0.5,
+    1.0,
+    0.375,
+    1.0,
+    0.875,
+    0.625,
+    0.4375
+   ],
+   "n_frames": 11586,
+   "n_clips": 208
+  },
+  "reference": "eval_reference",
+  "delta_clip_f1": 0.00958024291156756,
+  "delta_ci95": [
+   0.0007461282385293755,
+   0.02399475919400018
+  ],
+  "delta_frame_f1": 0.005145810534929907
+ },
+ "downscale_ratio": {
+  "median": 2.2104044977043356,
+  "p90": 2.3089861563806022,
+  "max": 2.600745896675757
+ }
+}
