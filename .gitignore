@@ -1,0 +1,24 @@
+# data and weights (not redistributed: FER2025 CC BY-NC, RAVDESS CC BY-NC-SA, HSEmotion weights from upstream)
+data
+data/
+models/
+ravdess_split224/
+third_party/
+# training artefacts and logs
+outputs/runs
+outputs/runs/
+outputs/runs_invalid/
+outputs/logs/
+outputs/*.log
+outputs/logs_*.txt
+outputs/label_issues.csv
+# figures that show dataset faces
+outputs/fig_examples.png
+outputs/fig_mean_faces.png
+outputs/fig_gradcam.png
+# outdated write-up (superseded by notebooks/final_summary.ipynb)
+REPORT.md
+# misc
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
