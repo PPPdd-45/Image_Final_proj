@@ -319,7 +319,53 @@ On a darkened copy of 7,000 test photos (gamma 2.2, brightness × 0.55 + 10), co
 """)
 
 md(r"""
-## 4. Conclusions
+## 4. Inside the final model: last convolutional layer heatmaps
+
+Which features does the model use? We look at the **last convolutional layer** (`conv_head` + BN + SiLU) of one final model
+(`big_s0`, 112 px input). It has 1,280 filters, each giving a **4×4 map** over the face, and it feeds the classifier
+directly:
+
+$$\text{score}_c = b_c + \sum_k W_{c,k}\cdot \operatorname{mean}(A_k)$$
+
+So $W_{c,k}\cdot\operatorname{mean}(A_k)$ is filter $k$'s exact contribution to emotion $c$. For each emotion we pick the
+3 filters whose contribution is largest on correctly classified photos of that emotion **minus** their contribution on all
+other photos (strong *and* specific). The 4×4 maps are upscaled (bicubic) to the face size, which is why they look smooth;
+each filter row uses one colour scale.
+""")
+
+code(r"""
+from IPython.display import Image, display
+display(Image(filename=str(OUT / "fig_happy_filters.png"), width=900))
+display(Image(filename=str(OUT / "fig_happy_filter_selectivity.png"), width=900))
+pd.read_csv(OUT / "happy_filters.csv")[["channel", "weight_to_happy", "contribution_happy", "contribution_other",
+                                        "peak_in_lower_half_%"]].round(3)
+""")
+
+md(r"""
+**Happy: the model looks at the smile.** All three Happy filters (421, 742, 773) fire on the mouth and lower face: their
+strongest cell is in the lower half of the face on 95-98 % of Happy test photos. They stay near zero on Sad and Neutral
+faces, and their mean activation is negative for every other emotion, so they are specific to Happy, not just "a mouth".
+""")
+
+code(r"""
+display(Image(filename=str(OUT / "fig_sad_filters_vs_fear.png"), width=900))
+display(Image(filename=str(OUT / "fig_sad_filter_selectivity.png"), width=900))
+pd.read_csv(OUT / "sad_filters.csv")[["channel", "weight_to_target", "contribution_target", "contribution_other",
+                                      "peak_in_lower_half_%", "mean_act_Fear", "mean_act_Sad"]].round(3)
+""")
+
+md(r"""
+**Sad: mouth and eyes, and the link to Fear.** Filter 562 fires on the mouth and chin (peak in the lower half on 94 % of
+Sad photos) and filter 538 on the eyes and brows. Filter 562 is almost as active on Fear (mean 0.17) as on Sad (0.19):
+a tense, pulled-down mouth looks the same in both. In the last column, a Fear face that the model calls Sad lights up
+filter 562 on the mouth and 538 on the eyes, while a wide-open "scream" Fear face does not. This matches the confusion
+matrix, where 9.6 % of Fear photos are predicted as Sad.
+
+*Faces shown are FER2025 test photos (CC BY-NC 4.0), used for non-commercial teaching.*
+""")
+
+md(r"""
+## 5. Conclusions
 
 1. **Final model: 71.3 % accuracy and macro F1 on FER2025** (70.8 % on test photos with no copy in training),
    from 54.8 % with plain fine-tuning.
@@ -331,6 +377,8 @@ md(r"""
 5. **CLAHE does not improve overall accuracy.** On every photo it hurts (−1.4). Applied only to low-contrast photos it helps
    dark photos (+1.3 to +1.5) without hurting clean ones, but only 0.8 % (Tukey) to 6.2 % (crossover) of real FER2025
    test photos are low-contrast. It is a targeted fix for poor lighting, not a general improvement.
+6. **The model uses meaningful face regions**: the last-layer filters that drive Happy fire on the smile, and the Sad
+   filters fire on the mouth and eyes; one mouth filter is shared with Fear, which explains the Fear → Sad confusion.
 
 ## References
 * Savchenko, A. V. (2021). Facial expression and attributes recognition based on multi-task learning of lightweight
@@ -353,6 +401,7 @@ md(r"""
 | Thresholds, crossover, validation sweep | `scripts/calibrate_threshold.py` | `outputs/threshold.json`, `threshold_bins.csv`, `threshold_sweep.csv` |
 | CLAHE methods on test | `scripts/evaluate_aug.py`, `scripts/summarize.py` | `outputs/aug_eval.csv`, `outputs/results.csv` |
 | Test threshold sweep | `scripts/clahe_test_sweep.py` | `outputs/clahe_threshold_test_sweep.csv` |
+| Last-layer heatmaps | `scripts/class_filters.py Happy`, `scripts/class_filters.py Sad Fear` | `outputs/fig_happy_filters.png`, `fig_sad_filters_vs_fear.png`, `happy_filters.csv`, `sad_filters.csv` |
 """)
 
 nb["cells"] = C

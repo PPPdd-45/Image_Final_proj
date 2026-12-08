@@ -12,10 +12,11 @@ outputs/logs/
 outputs/*.log
 outputs/logs_*.txt
 outputs/label_issues.csv
-# figures that show dataset faces
+# figures that show dataset faces (the two filter heatmaps used in the notebook are kept, FER2025 CC BY-NC)
 outputs/fig_examples.png
 outputs/fig_mean_faces.png
 outputs/fig_gradcam.png
+outputs/fig_sad_filters.png
 # outdated write-up (superseded by notebooks/final_summary.ipynb)
 REPORT.md
 # misc
