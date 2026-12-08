@@ -1,0 +1,2 @@
+step,technique,accuracy,precision,recall,f1,accuracy_strict,precision_strict,recall_strict,f1_strict
+1b,"Step 1 + more data (195k), no augmentation (seed 0)",66.58857142857143,66.81536969661612,66.58857142857144,66.59397805681692,66.30873401272143,66.13402187861901,65.82772609810823,65.91879388477302
