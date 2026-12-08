@@ -30,6 +30,12 @@ image_processing/
 ├── step2_degradation.py       ฟังก์ชันจำลองภาพเสื่อมคุณภาพ 5 แบบ + วัดผลกระทบ
 ├── step3_restoration.py       filter สำหรับกู้ภาพ ใช้กับทุกภาพ + วัดว่ากู้คืนได้เท่าไร + harm check บนภาพปกติ
 ├── step4_quality_filter.py    ตรวจว่าภาพไหนแย่และแย่แบบไหน แล้วแก้เฉพาะภาพนั้น (ใช้ฟังก์ชันจาก step 2–3)
+├── fer2025_common.py          FER2025: โหลด sample, รันโมเดล + cache, accuracy, paired bootstrap, เขียน report
+├── fer2025_step0_baseline.py  FER2025: สุ่ม sample 300 ภาพ/คลาส จากไฟล์ tar + baseline
+├── fer2025_step1_resize.py    FER2025: วิธีขยายภาพ 75→224 (interpolation, pre-blur)
+├── fer2025_step2_degradation.py  FER2025: ความแรงของภาพเสื่อมแต่ละแบบ vs accuracy
+├── fer2025_step3_restoration.py  FER2025: พารามิเตอร์ของ filter แต่ละตัว (ใช้กับทุกภาพ)
+├── fer2025_step4_quality_filter.py  FER2025: threshold ของตัวตรวจคุณภาพ → จำนวนภาพที่ถูกแก้ + accuracy
 ├── results/                   (สร้างตอนรัน) report .md / .json / ภาพตัวอย่าง .png → commit ได้
 └── cache/                     (สร้างตอนรัน) output ของโมเดล .npy → ไม่เข้า git, ลบทิ้งได้
 ```
@@ -56,6 +62,24 @@ python image_processing/step4_quality_filter.py
 
 `--every 3` (ค่าเริ่มต้นของ step 2–4) ใช้ทุกเฟรมที่ 3 ทำให้เร็วขึ้น 3 เท่า ส่วน clip F1 เปลี่ยนไม่มาก
 ถ้าจะใช้ตัวเลขลงรายงานฉบับสุดท้าย ให้รันซ้ำด้วย `--every 1`
+
+### FER2025: ปรับพารามิเตอร์ทีละค่า
+
+ใช้ฟังก์ชัน image processing ชุดเดียวกับ step 2–4 แต่รันบน FER2025 (ภาพหน้า 75×75) และไล่ปรับพารามิเตอร์ทีละค่า
+ผลออกมาเป็นตาราง `parameter | Affected (clean) | Accuracy (clean) | Affected (degraded) | Accuracy (degraded)`
+ใช้ sample คงที่ 300 ภาพต่อคลาส (2,100 ภาพ, accuracy คลาดเคลื่อนได้ราว ±2%) เพราะทั้งชุด 1.59 ล้านภาพใช้เวลารันโมเดลราว 7 ชั่วโมงต่อหนึ่งค่าบน CPU
+
+```bash
+# โหลดไฟล์ tar ทั้ง 7 ไฟล์ไว้ที่ datasets/FER2025/ ก่อน (ดู datasets/README.md)
+python image_processing/fer2025_step0_baseline.py        # สุ่ม sample + baseline (~1-2 นาที)
+python image_processing/fer2025_step2_degradation.py     # ต้องรันก่อน step 1, 3, 4 (ใช้ degradation ของ step นี้)
+python image_processing/fer2025_step1_resize.py
+python image_processing/fer2025_step3_restoration.py     # เขียนค่าที่ดีที่สุดของแต่ละ filter ลง json
+python image_processing/fer2025_step4_quality_filter.py  # ใช้ค่าที่ดีที่สุดจาก step 3
+```
+
+ทดสอบเร็ว: `FER2025_PER_CLASS=10 python image_processing/fer2025_step0_baseline.py` (และ step อื่นด้วย env เดียวกัน)
+แต่ละค่าพารามิเตอร์ใช้เวลาราว 25–40 วินาทีบน CPU รวมทั้งหมดประมาณ 1 ชั่วโมง ผลของโมเดลถูก cache ใน `cache/fer2025/`
 
 ## อ่านผลยังไง
 
