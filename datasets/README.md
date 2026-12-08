@@ -7,7 +7,7 @@
 |---|---|---|---|---|
 | **SyntFER** | เทียบทุกวิธีบนภาพนิ่ง 7 อารมณ์ (ภาพสังเคราะห์) | 255,657 ภาพ, 2.7 GB | MIT (repo); ชุด curated ตามข้อตกลงใน paper | `download_syntfer.ps1` |
 | **RAVDESS** | ทดสอบแบบเว็บแคม: วิดีโอหน้าคนจริง ทีละเฟรม | 1,440 คลิป, 6.3 GB | CC BY-NC-SA 4.0 | `download_ravdess.ps1` |
-| FER2025 (สุ่มตัวอย่าง) | ตรวจสอบเพิ่มเติมเท่านั้น — ไม่ใช้เป็น benchmark | 53,865 ภาพ (สุ่ม) | CC BY-NC 4.0 (อ้าง) | สคริปต์ดึงเองผ่าน HTTP Range |
+| **FER2025** | เฟส 2: ทดลอง image processing + fine-tune (`image_processing/fer2025_*`, `fer_finetune/`) | 1,589,810 ภาพ, 9.46 GB (หรือสุ่ม 53,865 ภาพผ่าน HTTP Range) | CC BY-NC 4.0 (อ้าง) | `download_fer2025.ps1` |
 
 ## 1. SyntFER
 
@@ -36,14 +36,24 @@
   ผ่าน MediaPipe โหมด VIDEO แบบเดียวกับเว็บแคม
 - **ข้อควรระวัง:** เป็นการแสดงตามบท (posed) และนักแสดงพูดไปด้วย แสง/ฉากดีกว่าเว็บแคมจริง
 
-## 3. FER2025 (ตรวจสอบเพิ่มเติม — ไม่แนะนำให้ใช้เป็นตัวเลขหลัก)
+## 3. FER2025 (เฟส 2: ทดลอง image processing + fine-tune)
 
-- **ที่มา:** https://huggingface.co/datasets/linkyle910125/FER2025 (re-upload ของ `imadhavan/FER2025`, ไม่มี paper)
-- **ปัญหาที่พบ** (ดู `results/fer2025_sample/`):
-  - รวม FER2013 + **AffectNet** + CK+ + RAF-DB — AffectNet คือชุดที่โมเดลทุกตัวใช้ train → ข้อมูลรั่ว
-  - ภาพทั้งหมด 75×75 และ 98% เป็นขาวดำ, มีภาพ augment (หมุน/ครอป) และเฟรมวิดีโอซ้ำ ๆ
-  - การแจกจ่าย AffectNet/RAF-DB ต่อน่าจะขัดเงื่อนไขของชุดต้นฉบับ
-- **การใช้:** `evaluation/evaluate_fer2025_sample.py` ดึงเฉพาะ 5 ช่วงไบต์ × 8 MB ต่อไฟล์ tar (HTTP Range) — ไม่ต้องโหลด 9 GB
+- **ที่มา:** https://huggingface.co/datasets/linkyle910125/FER2025 (re-upload ของ `imadhavan/FER2025`, ไม่มี paper) · CC BY-NC 4.0
+- **ขนาด:** 1,589,810 ภาพ 7 คลาส เก็บเป็นไฟล์ tar คลาสละไฟล์ (รวม 9.46 GB) มีแค่ split train ไม่มี test ทางการ
+- **ดาวน์โหลด** (ล็อกเวอร์ชันที่ commit `d187cd3` + ตรวจ SHA-256 ทุกไฟล์, โหลดต่อจากที่ค้างได้):
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File datasets\download_fer2025.ps1                          # → datasets\FER2025\*.tar (image_processing/fer2025_*)
+  powershell -ExecutionPolicy Bypass -File datasets\download_fer2025.ps1 -Dest fer_finetune\data\raw  # สำหรับ fer_finetune/
+  ```
+  บน macOS/Linux ใช้ `bash fer_finetune/scripts/download_dataset.sh` (ไฟล์และ checksum ชุดเดียวกัน)
+- **โครงสร้าง:** `datasets/FER2025/{Angry,Disgust,Fear,Happy,Neutral,Sad,Surprise}.tar` — ไม่ต้องแตกไฟล์ สคริปต์อ่านภาพจาก tar ตรง ๆ
+  ชื่อไฟล์ข้างในเป็น `*.jpg` ทั้งหมดแต่ส่วนใหญ่เป็น PNG จริง (ให้ decode ตามเนื้อไฟล์) และมีทั้งภาพขาวดำและสี
+- **ข้อควรระวัง:**
+  - รวม FER2013 + **AffectNet** + CK+ + RAF-DB — AffectNet คือชุดที่ HSEmotion ใช้ train จึงอาจมีข้อมูลรั่วในการวัด zero-shot
+  - ภาพทั้งหมด 75×75 และ 98% เป็นขาวดำ, มีภาพซ้ำจำนวนมาก (augment หมุน/ครอป/กลับด้าน และเฟรมวิดีโอติดกัน)
+    → `fer_finetune/` แบ่ง train/val/test ตามกลุ่มภาพซ้ำ (exact hash + pHash) และรายงานชุด strict แยก
+  - การแจกจ่าย AffectNet/RAF-DB ต่อน่าจะขัดเงื่อนไขของชุดต้นฉบับ: ใช้เพื่องานวิจัย/การเรียนเท่านั้น
+- **ไม่อยากโหลด 9 GB:** `evaluation/evaluate_fer2025_sample.py` ดึงเฉพาะ 5 ช่วงไบต์ × 8 MB ต่อไฟล์ tar (HTTP Range)
 
 ## ชุดที่ไม่ได้ใช้ และเหตุผล
 

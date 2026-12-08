@@ -1,5 +1,8 @@
 # --- datasets: too large for git and under their own licences; see datasets/README.md ---
 datasets/*/
+datasets/*.zip
+datasets/*.7z
+datasets/*.tar
 
 # --- models: only the chosen model and the MediaPipe landmarker are committed ---
 models/*.onnx
